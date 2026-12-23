@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SENTINEL | Secure Access</title>
+<style>
+:root{--blue:#19aaff;--cyan:#63e5ff;--bg:#030914;--ok:#68e6b5;--warn:#ffbd70;--bad:#ff8e9b}
+*{box-sizing:border-box}
+html,body{width:100%;margin:0;background:var(--bg);color:#eaf8ff;font-family:Segoe UI,system-ui,Arial,sans-serif;overflow:hidden}
+button,input{font:inherit}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.scene{position:fixed;inset:0;display:none;overflow:hidden}
+.scene.active{display:flex;animation:fadein .8s ease}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+
+/* ---------- 1. APPROACH ---------- */
+#approach{align-items:center;justify-content:center;background:linear-gradient(180deg,#050f22 0%,#0f2c4a 55%,#020711 100%)}
+.stars{position:absolute;inset:0;background-image:radial-gradient(#cdefff 1px,transparent 1.5px),radial-gradient(#8fd6ff 1px,transparent 1.5px);background-size:90px 90px,140px 140px;background-position:0 0,40px 60px;opacity:.35;animation:twinkle 4s ease-in-out infinite alternate}
+@keyframes twinkle{to{opacity:.12}}
+.moon{position:absolute;top:8%;left:12%;width:85px;height:85px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#d9efff 60%,#9bc8e8);box-shadow:0 0 70px 10px #7fd0ff88}
+.mansion{position:absolute;bottom:19%;width:min(780px,90vw);height:52%;background:linear-gradient(90deg,#13222f,#3b4b62 50%,#13222f);clip-path:polygon(8% 30%,20% 30%,20% 15%,35% 15%,35% 0,65% 0,65% 15%,80% 15%,80% 30%,92% 30%,100% 100%,0 100%);filter:drop-shadow(0 0 30px #1d8cc8)}
+.mansion:before{content:"";position:absolute;inset:28% 12% 0;background:repeating-linear-gradient(90deg,transparent 0 65px,#ffcf7a 66px 72px,transparent 73px 130px),linear-gradient(#15243b,#080f1d);animation:windows 3.2s steps(1) infinite}
+@keyframes windows{0%,100%{opacity:1}46%{opacity:.55}50%{opacity:1}78%{opacity:.7}}
+.mansion:after{content:"";position:absolute;left:43%;bottom:0;width:14%;height:54%;background:linear-gradient(90deg,#24170f,#80512e,#25170f);border:3px solid #c59a5d;box-shadow:0 0 40px #ffb85c88}
+.fog{position:absolute;left:-20%;width:140%;height:30%;bottom:8%;background:radial-gradient(ellipse at center,#9fd8ff33,transparent 65%);animation:drift 14s linear infinite alternate}
+.fog.b{bottom:0;animation-duration:19s;animation-direction:alternate-reverse;opacity:.7}
+@keyframes drift{from{transform:translateX(-6%)}to{transform:translateX(6%)}}
+.path{position:absolute;bottom:0;width:55%;height:30%;background:linear-gradient(170deg,#263b50,#060d18);clip-path:polygon(43% 0,57% 0,100% 100%,0 100%);opacity:.9}
+.walker{position:absolute;bottom:7%;left:calc(50% - 24px);width:48px;height:125px;animation:walk 5s ease-in-out forwards}
+.walker:before{content:"";position:absolute;top:0;left:10px;width:28px;height:28px;border-radius:50%;background:#080b10;border:2px solid #27384b}
+.walker:after{content:"";position:absolute;top:28px;left:5px;width:38px;height:90px;background:linear-gradient(90deg,#05080d,#182332,#05080d);clip-path:polygon(20% 0,80% 0,100% 100%,55% 85%,50% 100%,42% 85%,0 100%)}
+@keyframes walk{0%{transform:translateY(0) scale(.8)}100%{transform:translateY(-120px) scale(1.15)}}
+.scene-label{position:absolute;bottom:34px;left:0;right:0;text-align:center;color:#a9dfff;letter-spacing:4px;font-size:12px;text-shadow:0 0 15px var(--blue);min-height:16px}
+.scene-label:after{content:"▌";animation:blink 1s steps(1) infinite;margin-left:3px}
+@keyframes blink{50%{opacity:0}}
+.skip{position:fixed;top:18px;right:18px;z-index:50;background:#06182bcc;color:#9bd8f5;border:1px solid #27baff66;border-radius:20px;padding:7px 16px;cursor:pointer;font-size:12px;letter-spacing:1px;backdrop-filter:blur(6px)}
+.skip:hover{border-color:var(--cyan);color:#fff}
+
+/* ---------- 2. DOOR ---------- */
+#door{align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#263c55,#050b15 70%)}
+.doorframe{position:relative;width:min(430px,75vw);height:min(650px,82vh);border:18px solid #7d644b;background:radial-gradient(circle at 50% 60%,#fff,#9cecff 25%,#19aaff 55%,#042b52);box-shadow:0 0 70px #1b9ce8;transition:box-shadow 2s}
+.doorframe.lit{box-shadow:0 0 160px 40px #19aaffaa}
+.doorleaf{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#29180f 0 38px,#50331e 39px 42px,#21140e 43px 75px);border:5px solid #b38a55;transform-origin:left;transition:transform 2s ease}
+.doorleaf.open{transform:perspective(900px) rotateY(-105deg)}
+.knocker{position:absolute;right:24%;top:45%;width:35px;height:55px;border:4px solid #c9a46b;border-radius:50%;z-index:2;transition:opacity .6s}
+.doorframe.lit .knocker{opacity:0}
+.door-hint{position:absolute;bottom:6%;font-size:13px;color:#b9dcf5;letter-spacing:2px}
+
+/* ---------- 3. LOGIN ---------- */
+#cyber{align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#07345a,#020713 72%)}
+#net{position:absolute;inset:0;width:100%;height:100%}
+.room-grid{position:absolute;inset:-10%;background:linear-gradient(90deg,transparent 49.8%,#0b8bd433 50%,transparent 50.2%),linear-gradient(transparent 49.8%,#0b8bd433 50%,transparent 50.2%);background-size:55px 55px;transform:perspective(400px) rotateX(8deg);opacity:.4;animation:grid 6s linear infinite}
+@keyframes grid{to{background-position:0 55px}}
+.login-card{position:relative;z-index:2;width:min(400px,90vw);padding:34px;border:1px solid #27baff88;border-radius:18px;background:#06182bdd;box-shadow:0 0 45px #008de877,inset 0 0 25px #0c75a533;backdrop-filter:blur(12px);transition:transform .15s ease-out;overflow:hidden}
+.login-card:before{content:"";position:absolute;left:0;right:0;height:60px;top:-60px;background:linear-gradient(transparent,#19aaff33,transparent);animation:scan 4.5s linear infinite;pointer-events:none}
+@keyframes scan{to{top:105%}}
+.logo{font-size:12px;letter-spacing:5px;color:#7ddfff;text-align:center}
+.shield{width:74px;height:74px;margin:14px auto;position:relative;display:grid;place-items:center;font-size:30px;color:#5ddcff;text-shadow:0 0 20px #00aeff}
+.shield:before{content:"";position:absolute;inset:0;border:2px dashed #3bc7ff;border-radius:50%;animation:spin 14s linear infinite}
+.shield:after{content:"";position:absolute;inset:9px;border:2px solid #19aaff55;border-top-color:var(--cyan);border-radius:50%;animation:spin 3s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1{font-size:23px;text-align:center;letter-spacing:3px;margin:8px 0 22px}
+.field{position:relative}
+.login-card label{display:block;font-size:12px;color:#9bcde9;margin:15px 0 7px;letter-spacing:1px}
+.login-card input{width:100%;padding:13px 14px;border-radius:8px;border:1px solid #1c9fdc;background:#03101e;color:#fff;outline:none;transition:box-shadow .2s,border-color .2s}
+.login-card input:focus{box-shadow:0 0 14px #00aaff;border-color:#65ddff}
+.eye{position:absolute;right:8px;bottom:6px;background:none;border:0;color:#7ddfff;cursor:pointer;padding:6px 8px;font-size:15px}
+.primary{width:100%;margin-top:22px;padding:13px;border:0;border-radius:8px;background:linear-gradient(90deg,#087acb,#16c6ff);color:#00101d;font-weight:800;letter-spacing:2px;cursor:pointer;box-shadow:0 0 20px #009dff66;position:relative;overflow:hidden}
+.primary:hover{filter:brightness(1.2)}.primary:disabled{cursor:wait;filter:none}
+.primary i{position:absolute;left:0;top:0;bottom:0;width:0;background:#ffffff55;transition:width .5s}
+#error{color:var(--bad);text-align:center;font-size:12px;min-height:17px;margin-top:10px}
+.note{text-align:center;color:#7298b5;font-size:11px;margin-top:8px}
+.card-shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+
+/* ---------- 4. REVEAL ---------- */
+#reveal{align-items:center;justify-content:center;background:#020812}
+.wall{position:absolute;inset:0;background:linear-gradient(90deg,#091d32 0 48%,#061326 52% 100%);border:12px solid #123d5c;transition:transform 1.4s cubic-bezier(.6,0,.9,.4),opacity 1.4s ease}
+.wall:before,.wall:after{content:"";position:absolute;top:0;bottom:0;width:50%;background:repeating-linear-gradient(0deg,#0b2035 0 70px,#17415c 71px 74px)}
+.wall:before{left:0}.wall:after{right:0}
+.wall.break{transform:scale(1.6) rotate(3deg);opacity:0}
+.flash{position:absolute;inset:0;background:radial-gradient(circle,#fff,#63e5ff 30%,transparent 70%);opacity:0}
+.flash.go{animation:flash 1.2s ease-out}
+@keyframes flash{0%{opacity:0}20%{opacity:.9}100%{opacity:0}}
+.reveal-text{z-index:2;text-align:center;color:#70dcff;text-shadow:0 0 25px #009fff;letter-spacing:8px;font-size:clamp(24px,5vw,56px);opacity:0;transform:scale(.9);transition:opacity 1s,transform 1s}
+.reveal-text.show{opacity:1;transform:scale(1)}
+
+/* ---------- SOUND / BIOMETRIC / DENIED ---------- */
+.snd{position:fixed;top:18px;left:18px;z-index:50;background:#06182bcc;color:#9bd8f5;border:1px solid #27baff66;border-radius:20px;padding:7px 16px;cursor:pointer;font-size:12px;letter-spacing:1px;backdrop-filter:blur(6px)}
+.snd:hover{border-color:#63e5ff;color:#fff}
+.bio{position:absolute;inset:0;z-index:5;background:#06182bf5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#63e5ff}
+.bio.on{display:flex}.bio.ok{color:#68e6b5}
+.bio-t{font-size:12px;letter-spacing:3px;text-align:center;padding:0 16px}
+.bio-n{font-size:11px;color:#7298b5;letter-spacing:1px;text-align:center;padding:0 22px}
+#denied{align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(ellipse at center,#4a0a14,#12020a 75%)}
+.alarm{position:absolute;inset:0;box-shadow:inset 0 0 160px 40px #ff2d4a;animation:alarm .6s infinite alternate;pointer-events:none}
+@keyframes alarm{from{opacity:.15}to{opacity:.85}}
+.deny-t{font-size:clamp(30px,7vw,72px);letter-spacing:10px;color:#ff4d6a;text-shadow:0 0 30px #f00;text-align:center;padding:0 12px}
+.deny-t.glitch{animation:glitch .25s steps(2) 5}
+@keyframes glitch{25%{transform:translate(-6px,2px);color:#fff}50%{transform:translate(6px,-2px)}75%{transform:translate(-3px,-3px)}}
+.deny-s{color:#ffb3c0;letter-spacing:3px;margin-top:16px;font-size:13px;text-align:center;padding:0 16px}
+
+/* ---------- LOGIN EXTRAS ---------- */
+[hidden]{display:none!important}
+.links{text-align:center;margin-top:12px}
+.links button{background:none;border:0;color:#7ddfff;cursor:pointer;font-size:12px;text-decoration:underline;letter-spacing:1px}
+.links button:hover{color:#fff}
+.rec{position:absolute;inset:0;z-index:6;background:#06182bfa;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:26px;text-align:center}
+.rec.on{display:flex}
+.rec-code{font:700 20px Consolas,monospace;letter-spacing:2px;color:#68e6b5;background:#03101e;border:1px dashed #1c9fdc;border-radius:8px;padding:12px 14px;user-select:all;word-break:break-all}
+.rec-n{font-size:12px;color:#9bcde9;line-height:1.6}
+.rec-b{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center}
+.ghost{background:none;border:1px solid #27baff88;color:#9bd8f5;border-radius:6px;padding:6px 14px;cursor:pointer}
+.ghost:hover{border-color:#63e5ff;color:#fff}
+.login-card .chk{display:flex;align-items:center;gap:8px;margin:0;font-size:12px;color:#c9d6f5}
+.login-card .chk input{width:auto}
+.primary:disabled{opacity:.5}
+.cam{position:relative;width:190px;height:190px;border-radius:50%;overflow:hidden;border:3px solid currentColor;box-shadow:0 0 25px currentColor}
+.cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);background:#03101e}
+.cam:after{content:"";position:absolute;left:0;right:0;height:3px;background:currentColor;box-shadow:0 0 14px 3px currentColor;animation:fpscan 1.4s ease-in-out infinite alternate}
+.bio.ok .cam:after{display:none}
+@keyframes fpscan{from{top:0}to{top:100%}}
+@media(max-width:600px){.login-card{padding:26px 20px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<button class="skip" id="skip">Skip intro</button><button class="snd" id="snd">🔇 Sound off</button>
+
+<section class="scene active" id="approach">
+  <div class="stars"></div><div class="moon"></div><div class="mansion"></div><div class="fog"></div><div class="path"></div><div class="fog b"></div><div class="walker"></div>
+  <div class="scene-label" id="cap"></div>
+</section>
+
+<section class="scene" id="door">
+  <div class="doorframe" id="frame"><div class="doorleaf" id="doorleaf"></div><div class="knocker"></div></div>
+  <div class="door-hint">ACCESS GRANTED • ENTER THE CYBER WORLD</div>
+</section>
+
+<section class="scene" id="cyber">
+  <canvas id="net"></canvas><div class="room-grid"></div>
+  <form class="login-card" id="loginForm" novalidate>
+    <div class="logo">SENTINEL SECURITY SYSTEM</div>
+    <div class="shield">⬡</div>
+    <h1 id="ttl">IDENTITY VERIFICATION</h1>
+    <div id="wCode" hidden><label for="code">RECOVERY CODE</label><input id="code" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></div>
+    <div id="wUser"><label for="username">USERNAME</label><input id="username" autocomplete="username" placeholder="Enter username"></div>
+    <label for="password" id="lp">PASSWORD</label>
+    <div class="field"><input id="password" type="password" autocomplete="current-password" placeholder="Enter password"><button type="button" class="eye" id="eye" aria-label="Show password">👁</button></div>
+    <div id="wConf" hidden><label for="confirm">CONFIRM PASSWORD</label><input id="confirm" type="password" autocomplete="new-password" placeholder="Repeat password"></div>
+    <button class="primary" id="go" type="submit"><i></i><span>AUTHENTICATE</span></button>
+    <div class="links"><button type="button" id="lnk">Forgot password?</button></div>
+    <div id="error" role="alert"></div>
+    <div class="note" id="note">AUTHORISED ACCESS ONLY</div>
+    <div class="bio" id="bio"><div class="cam"><video id="cam" playsinline muted></video></div><div class="bio-t" id="bioT"></div><div class="bio-n" id="bioN">FACE CHECK IS REQUIRED TO ENTER</div></div>
+    <div class="rec" id="rec"><div class="bio-t" id="recT">SAVE YOUR RECOVERY CODE</div><div class="rec-code" id="recCode"></div><div class="rec-n">Shown only once. If you forget your password, this code is the only way to reset it. Write it down or keep it somewhere safe.</div><div class="rec-b"><button type="button" class="ghost" id="recCopy">Copy</button><label class="chk"><input type="checkbox" id="recOk"> I have saved it</label></div><button type="button" class="primary" id="recGo" disabled><span>CONTINUE</span></button></div>
+  </form>
+</section>
+
+<section class="scene" id="reveal">
+  <div class="wall" id="wall"></div><div class="flash" id="flash"></div>
+  <div class="reveal-text" id="rtext">ACCESS GRANTED</div>
+</section>
+
+<section class="scene" id="denied">
+  <div class="alarm"></div><div class="deny-t" id="denyT">ACCESS DENIED</div><div class="deny-s" id="denyS"></div>
+</section>
+
+<script>
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let run=0,netOn=false;
+function show(id){document.querySelectorAll(".scene").forEach(s=>s.classList.remove("active"));$(id).classList.add("active");$("skip").style.display=(id==="cyber"||id==="dashboard"||id==="reveal"||id==="denied")?"none":"block";$("snd").style.display=id==="dashboard"?"none":"block";netOn=id==="cyber"}
+
+async function type(el,text,tok){el.textContent="";for(const c of text){if(tok!==run)return;el.textContent+=c;await sleep(reduce?0:45)}}
+
+async function intro(){
+  const tok=++run;
+  show("approach");$("doorleaf").classList.remove("open");$("frame").classList.remove("lit");
+  const w=document.querySelector(".walker");w.style.animation="none";w.offsetHeight;w.style.animation="";
+  type($("cap"),"SENTINEL • Secure access begins here",tok);
+  await sleep(reduce?300:5200);if(tok!==run)return;
+  show("door");await sleep(700);if(tok!==run)return;
+  $("doorleaf").classList.add("open");$("frame").classList.add("lit");SFX.creak();
+  await sleep(2300);if(tok!==run)return;
+  show("cyber");setTimeout(()=>$("username").focus(),300);
+}
+$("skip").onclick=()=>{run++;show("cyber");$("username").focus()};
+
+/* particle network behind the login */
+const cv=$("net"),cx=cv.getContext("2d");let P=[];
+function size(){cv.width=innerWidth;cv.height=innerHeight;P=Array.from({length:Math.min(70,Math.floor(innerWidth/18))},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4}))}
+addEventListener("resize",size);size();
+(function loop(){requestAnimationFrame(loop);if(!netOn)return;cx.clearRect(0,0,cv.width,cv.height);
+ for(const p of P){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>cv.width)p.vx*=-1;if(p.y<0||p.y>cv.height)p.vy*=-1;cx.fillStyle="#63e5ff";cx.fillRect(p.x,p.y,2,2)}
+ for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const d=Math.hypot(P[i].x-P[j].x,P[i].y-P[j].y);if(d<130){cx.strokeStyle="rgba(25,170,255,"+(0.35*(1-d/130))+")";cx.beginPath();cx.moveTo(P[i].x,P[i].y);cx.lineTo(P[j].x,P[j].y);cx.stroke()}}})();
+
+/* card tilt */
+const card=$("loginForm");
+if(!reduce)document.addEventListener("mousemove",e=>{if(!netOn)return;const x=(e.clientX/innerWidth-.5)*8,y=(e.clientY/innerHeight-.5)*-8;card.style.transform=`perspective(900px) rotateY(${x}deg) rotateX(${y}deg)`});
+
+$("eye").onclick=()=>{const p=$("password"),s=p.type==="password";p.type=s?"text":"password";$("eye").setAttribute("aria-label",s?"Hide password":"Show password")};
+
+/* ---------- sound (synthesised, no files needed) ---------- */
+let AC=null,soundOn=false;
+const ac=()=>{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC};
+function tone(f,d,type="sine",v=.08,t0=0,f2){if(!soundOn)return;const a=ac(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d)}
+const SFX={
+ creak:()=>{tone(90,1.8,"sawtooth",.05,0,170);tone(130,1.6,"square",.02,.1,70)},
+ blip:()=>tone(880,.07,"square",.04),
+ scan:()=>tone(300,1.8,"sine",.05,0,1400),
+ ok:()=>{tone(660,.12,"sine",.1);tone(880,.12,"sine",.1,.12);tone(1320,.3,"sine",.1,.24)},
+ boom:()=>tone(80,1,"sine",.25,0,25),
+ deny:()=>{[0,.4,.8].forEach(t=>tone(190,.35,"sawtooth",.1,t,110))}};
+$("snd").onclick=()=>{soundOn=!soundOn;$("snd").textContent=soundOn?"🔊 Sound on":"🔇 Sound off";if(soundOn){ac();SFX.blip()}};
+
+/* ---------- login flow (real backend) ---------- */
+let mode="login",locked=false;
+const post=async(p,b)=>{try{const r=await fetch("/api/login"+p,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b||{})});return await r.json()}catch(e){return{ok:false,network:true,message:"Cannot reach Sentinel. Is file_monitor.py running?"}}};
+function setMode(m){
+  mode=m;const set=(id,on)=>{$(id).hidden=!on};
+  set("wCode",m==="reset");set("wUser",m!=="reset");set("wConf",m!=="login");
+  $("ttl").textContent=m==="setup"?"CREATE ACCESS":m==="reset"?"RESET PASSWORD":"IDENTITY VERIFICATION";
+  $("lp").textContent=m==="reset"?"NEW PASSWORD":"PASSWORD";
+  $("password").placeholder=m==="login"?"Enter password":"Min 8 characters";
+  $("password").autocomplete=m==="login"?"current-password":"new-password";
+  $("go").querySelector("span").textContent=m==="setup"?"CREATE ACCESS":m==="reset"?"RESET PASSWORD":"AUTHENTICATE";
+  $("lnk").textContent=m==="reset"?"Back to login":"Forgot password?";$("lnk").parentNode.hidden=m==="setup";
+  $("note").textContent=m==="setup"?"FIRST RUN • CHOOSE YOUR SENTINEL LOGIN":m==="reset"?"USE THE RECOVERY CODE YOU SAVED AT SETUP":"AUTHORISED ACCESS ONLY";
+  $("error").textContent="";
+}
+$("lnk").onclick=()=>setMode(mode==="login"?"reset":"login");
+fetch("/api/login/status",{cache:"no-store"}).then(r=>r.json()).then(s=>{if(s&&s.configured===false)setMode("setup")}).catch(()=>{});
+
+function showRecovery(code,title){return new Promise(res=>{
+  $("recT").textContent=title||"SAVE YOUR RECOVERY CODE";$("recCode").textContent=code;
+  const ok=$("recOk"),go=$("recGo"),cp=$("recCopy");ok.checked=false;go.disabled=true;cp.textContent="Copy";$("rec").classList.add("on");
+  ok.onchange=()=>{go.disabled=!ok.checked};
+  cp.onclick=async()=>{try{await navigator.clipboard.writeText(code);cp.textContent="Copied ✓"}catch(e){cp.textContent="Select the code and copy it"}};
+  go.onclick=()=>{$("rec").classList.remove("on");res()}})}
+
+async function deny(r){
+  show("denied");SFX.deny();const t=$("denyT"),s=$("denyS");
+  t.classList.remove("glitch");t.offsetHeight;t.classList.add("glitch");
+  const wait=Math.ceil(r.retry_after||0);
+  if(wait>0){locked=true;t.textContent="LOCKED OUT";for(let i=wait;i>0;i--){s.textContent="TOO MANY FAILED ATTEMPTS • RETRY IN "+i+"s";await sleep(reduce?20:1000)}locked=false}
+  else{t.textContent="ACCESS DENIED";s.textContent=String(r.message||"Request failed").toUpperCase()+(r.attempts_left!=null?" • "+r.attempts_left+" ATTEMPT(S) LEFT":"");await sleep(reduce?200:2600)}
+  $("password").value="";$("confirm").value="";show("cyber");$("password").focus();
+}
+
+async function reveal(){
+  show("reveal");const w=$("wall"),t=$("rtext"),f=$("flash");
+  w.classList.remove("break");t.classList.remove("show");f.classList.remove("go");
+  await sleep(300);t.classList.add("show");await sleep(reduce?200:1200);
+  f.classList.add("go");w.classList.add("break");SFX.boom();await sleep(reduce?200:1100);
+  location.replace("/");   // the server now sees the session cookie and serves the dashboard
+}
+
+/* ---------- face recognition + blink check (runs in the browser) ----------
+   COMPULSORY. First login = register your face once (5 samples); later logins = it must match.
+   Speed: the face engine downloads as soon as this page opens, the camera starts together with
+   it, and a photo is taken the moment a face is seen. The photo is saved in sentinel_faces and
+   listed in the Login Registry. */
+const FACE_CDN="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/";
+let FAP=null,stream=null;
+function loadFace(){
+  return FAP||(FAP=(async()=>{
+    if(!window.faceapi)await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=FACE_CDN+"dist/face-api.js";sc.onload=ok;sc.onerror=()=>no(new Error("Cannot load the face engine. The internet is needed the first time."));document.head.appendChild(sc)});
+    const M=FACE_CDN+"model/";
+    await Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(M),faceapi.nets.faceLandmark68Net.loadFromUri(M),faceapi.nets.faceRecognitionNet.loadFromUri(M)]);
+    return faceapi})().catch(e=>{FAP=null;throw e}))}
+loadFace().catch(()=>{});   // start downloading right away so the face step opens instantly
+const stopCam=()=>{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$("cam").srcObject=null};
+async function startCam(){
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:320},height:{ideal:240},facingMode:"user"}})}catch(e){throw new Error("Camera blocked or not found. Allow camera access and try again.")}
+  const v=$("cam");v.srcObject=stream;await v.play();return v}
+const ear=p=>{const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);return(d(p[1],p[5])+d(p[2],p[4]))/(2*d(p[0],p[3]))};
+/* square JPEG snapshot of the camera (240x240, ~15-25 KB) */
+function snap(v){try{const w=v.videoWidth,h=v.videoHeight,s=Math.min(w,h),c=document.createElement("canvas");c.width=c.height=240;c.getContext("2d").drawImage(v,(w-s)/2,(h-s)/2,s,s,0,0,240,240);return c.toDataURL("image/jpeg",.75)}catch(e){return null}}
+/* LIVENESS CHECK (proves a live person is in front of the camera). Choose ONE:
+     "mouth" = open your mouth wide once   (default: no eye strain)
+     "turn"  = turn your head slightly to either side
+     "blink" = blink once                  (old way)                                        */
+const LIVENESS="mouth";
+const CH={
+  mouth:{ask:"OPEN YOUR MOUTH WIDE",done:"MOUTH OPEN DETECTED ✓",out:"Timed out: mouth not opened. Face the camera in good light and open your mouth wide once."},
+  turn:{ask:"TURN YOUR HEAD SLIGHTLY",done:"HEAD TURN DETECTED ✓",out:"Timed out: head turn not detected. Face the camera in good light and turn your head a little to one side."},
+  blink:{ask:"NOW BLINK ONCE",done:"BLINK DETECTED ✓",out:"Timed out: blink not detected. Face the camera in good light and blink slowly once."}};
+const dd=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const SIG={   // one number per frame, computed from the 68 face landmarks
+  mouth:p=>(dd(p[61],p[67])+dd(p[62],p[66])+dd(p[63],p[65]))/(2*dd(p[60],p[64])),   // how open the mouth is
+  turn:p=>(p[30].x-p[0].x)/(p[16].x-p[0].x),                                        // where the nose sits between the cheeks (0.5 = straight)
+  blink:p=>(ear(p.slice(36,42))+ear(p.slice(42,48)))/2};                            // how open the eyes are
+async function faceScan(say,need){
+  say("STARTING CAMERA…");
+  const [f,v]=await Promise.all([loadFace(),startCam()]);   // engine + camera start together
+  const fast=new f.TinyFaceDetectorOptions({inputSize:160,scoreThreshold:.4}),good=new f.TinyFaceDetectorOptions({inputSize:224,scoreThreshold:.5});
+  const frame=()=>new Promise(r=>requestAnimationFrame(r));
+  const sig=SIG[LIVENESS],recent=[];let passed=false,early=null,turnBase=null;const t0=Date.now();
+  const fail=m=>{const e=new Error(m);e.photo=early;return e};   // keeps the early photo for the registry
+
+  /* STEP 1: do the liveness action. Only light landmark detection runs, so nothing is missed. */
+  while(!passed){
+    if(Date.now()-t0>30000)throw fail(CH[LIVENESS].out);
+    await frame();
+    const r=await f.detectSingleFace(v,fast).withFaceLandmarks();
+    if(!r){recent.length=0;say("LOOK STRAIGHT AT THE CAMERA");continue}
+    if(!early)early=snap(v);                       // photo taken the moment a face is seen
+    const e=sig(r.landmarks.positions);
+    recent.push(e);if(recent.length>15)recent.shift();
+    if(recent.length<4){say("HOLD STILL…");continue}
+    say(CH[LIVENESS].ask);
+    let hit=false;
+    if(LIVENESS==="blink"){const b=Math.max(...recent);hit=b>.18&&e<b*.78}
+    else if(LIVENESS==="mouth"){const b=Math.min(...recent);hit=e>.30&&e>b+.15}
+    else{if(turnBase===null)turnBase=recent.reduce((a,b)=>a+b)/recent.length;hit=Math.abs(e-turnBase)>.12}
+    if(hit){passed=true;say(CH[LIVENESS].done)}
+  }
+
+  /* STEP 2: face back to normal, quickly take the face samples */
+  const open=Math.max(...recent),descs=[];let last=0;const t1=Date.now();
+  const normal=e=>LIVENESS==="blink"?e>=open*.85:LIVENESS==="mouth"?e<.15:Math.abs(e-turnBase)<.07;
+  while(descs.length<need){
+    if(Date.now()-t1>12000)throw fail("Could not capture a clear face. Look straight at the camera with a normal face and try again.");
+    await frame();
+    if(Date.now()-last<120)continue;
+    const full=await f.detectSingleFace(v,good).withFaceLandmarks().withFaceDescriptor();
+    if(!full)continue;
+    if(!normal(sig(full.landmarks.positions)))continue;   // eyes open / mouth closed / looking straight
+    descs.push(Array.from(full.descriptor));last=Date.now();
+    say("CAPTURING FACE… "+descs.length+"/"+need);
+  }
+  return{vecs:descs,photo:snap(v)}}
+
+/* returns true only when the face step is fully passed; there is no way to skip it */
+async function faceStep(kind){
+  const bio=$("bio"),t=$("bioT");
+  bio.classList.remove("ok");bio.classList.add("on");SFX.scan();
+  try{
+    const res=await faceScan(m=>{t.textContent=m},kind==="enroll"?5:3);
+    t.textContent="CHECKING FACE…";
+    const r=await post(kind==="enroll"?"/face-enroll":"/face-verify",{descriptors:res.vecs,photo:res.photo});
+    if(!r.ok){bio.classList.remove("on");stopCam();
+      if(r.retry_after!=null||r.attempts_left!=null){await deny(r);return false}
+      $("error").style.color="";$("error").textContent=r.message;return false}
+    bio.classList.add("ok");t.textContent=kind==="enroll"?"FACE REGISTERED • LIVENESS VERIFIED":"FACE MATCHED • LIVENESS VERIFIED";SFX.ok();await sleep(reduce?200:700);bio.classList.remove("on");return true;
+  }catch(e){
+    bio.classList.remove("on");$("error").style.color="";
+    if(e.photo)post("/face-fail",{photo:e.photo,reason:e.message});   // the photo of a failed attempt is still logged
+    $("error").textContent=e.message+(kind==="enroll"?" Face registration is required: log in again to retry.":"");
+    return false;
+  }finally{stopCam()}}
+
+card.addEventListener("submit",async e=>{
+  e.preventDefault();if(locked)return;
+  const err=$("error"),btn=$("go"),label=btn.querySelector("span"),bar=btn.querySelector("i");
+  const user=$("username").value.trim(),pass=$("password").value,conf=$("confirm").value,code=$("code").value.trim();
+  const idle=()=>{btn.disabled=false;label.textContent=mode==="setup"?"CREATE ACCESS":mode==="reset"?"RESET PASSWORD":"AUTHENTICATE";bar.style.width="0"};
+  const bad=m=>{err.style.color="";err.textContent=m;card.classList.remove("card-shake");card.offsetHeight;card.classList.add("card-shake")};
+  err.textContent="";
+  if(mode==="login"&&(!user||!pass))return bad("Enter both username and password.");
+  if(mode==="setup"&&(!user||!pass))return bad("Choose a username and a password.");
+  if(mode==="reset"&&(!code||!pass))return bad("Enter your recovery code and a new password.");
+  if(mode!=="login"){if(pass.length<8)return bad("Password must be at least 8 characters.");if(pass!==conf)return bad("Passwords do not match.")}
+  btn.disabled=true;label.textContent="VERIFYING…";bar.style.width="30%";SFX.blip();await sleep(reduce?100:600);
+
+  if(mode==="reset"){
+    const r=await post("/reset",{recovery_code:code,new_password:pass,confirm:conf});idle();
+    if(r.network||(!r.ok&&r.retry_after==null&&r.attempts_left==null))return bad(r.message);
+    if(!r.ok)return deny(r);
+    await showRecovery(r.recovery_code,"PASSWORD CHANGED • SAVE YOUR NEW RECOVERY CODE");
+    ["password","confirm","code"].forEach(i=>$(i).value="");setMode("login");
+    err.style.color="var(--ok)";err.textContent="✓ Password changed. Your saved face was cleared: you must register your face again at your next login.";return;
+  }
+
+  let face;
+  if(mode==="setup"){
+    const r=await post("/setup",{username:user,password:pass,confirm:conf});
+    if(!r.ok){idle();return bad(r.message)}
+    await showRecovery(r.recovery_code);face="enroll";
+    $("password").value="";$("confirm").value="";setMode("login");   // setup is done; if the face step fails you retry with a normal login
+  }else{
+    const r=await post("/login",{username:user,password:pass});
+    if(!r.ok){idle();if(r.network||(r.retry_after==null&&r.attempts_left==null))return bad(r.message);return deny(r)}
+    face=r.face;
+  }
+  label.textContent="FACE CHECK…";bar.style.width="60%";
+  if(!await faceStep(face)){idle();return}
+  label.textContent="OPENING DASHBOARD…";bar.style.width="90%";SFX.blip();await sleep(reduce?100:500);
+  await reveal();
+});
+
+intro();
+</script>
+</body>
+</html>

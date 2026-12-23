@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sentinel - File Access Monitoring System</title>
+<style>
+:root{--bg:#050b1f;--p:#0a1530;--b:#1b3166;--t:#e8eeff;--m:#8a9bc4;--bl:#2f7bff;--g:#22c55e;--r:#ef4444;--o:#f59e0b;--pu:#a855f7}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(circle at 30% 0,#0b1c4d,#050b1f 60%);color:var(--t);font:13px "Segoe UI",system-ui,sans-serif;display:flex;height:100vh;overflow:hidden}
+aside{width:215px;flex:none;padding:14px 12px;border-right:1px solid var(--b);display:flex;flex-direction:column;gap:6px;background:#060d24;overflow-y:auto}
+.logo{display:flex;gap:10px;align-items:center;margin-bottom:12px}.logo b{font-size:21px;letter-spacing:2px;color:#4aa3ff;display:block}.logo small{color:var(--m);font-size:10px}
+nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;color:#c9d6f5;margin-bottom:3px}
+nav a:hover{background:#0f2050}nav a.on{background:var(--bl);color:#fff}nav a i{font-style:normal;width:18px;text-align:center}
+nav a em{margin-left:auto;background:var(--r);color:#fff;border-radius:10px;font-style:normal;font-size:11px;padding:1px 7px}
+.side-foot{margin-top:auto;text-align:center;color:#6fa8ff;font-size:12px;padding:10px}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+header{display:flex;align-items:center;gap:14px;padding:12px 20px}
+header input{flex:1;max-width:560px;background:#0a1735;border:1px solid var(--b);border-radius:8px;padding:9px 12px;color:var(--t)}
+.hr{margin-left:auto;display:flex;gap:14px;align-items:center;color:var(--m)}
+.pill-ok{background:#0b3b2a;color:#4ade80;border-radius:6px;padding:6px 10px}.pill-ok.off{background:#4a1212;color:#f87171}
+#view{flex:1;overflow:auto;padding:4px 20px 20px}
+h1{font-size:22px}.sub{color:var(--m);margin:2px 0 12px}.top{display:flex;justify-content:space-between;align-items:flex-end}.top q{color:#9db4ee;font-size:12px;font-style:italic}
+.cards{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:12px}
+.card{border:1px solid var(--c);background:linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,#07102a),#07102a);border-radius:10px;padding:12px;display:flex;gap:10px;align-items:center}
+.ic{width:42px;height:42px;border-radius:10px;background:var(--c);display:grid;place-items:center;font-size:20px;flex:none}
+.card small{color:#c9d6f5;font-size:11px}.card b{display:block;font-size:26px}.card span{color:var(--g);font-size:11px}
+.row{display:grid;gap:12px;margin-bottom:12px}.rw1{grid-template-columns:1.7fr 1.1fr .9fr}.rw2{grid-template-columns:2fr 1fr}
+.pn{background:rgba(10,21,48,.9);border:1px solid var(--b);border-radius:10px;padding:12px;min-width:0}
+.pn h3{font-size:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}.pn h3 a{color:#5aa2ff;font-size:12px;cursor:pointer;font-weight:400}
+.pills{display:flex;gap:6px;margin-bottom:8px}.pills button{flex:1;background:none;border:1px solid var(--b);color:var(--t);border-radius:6px;padding:5px;cursor:pointer}
+.pills button.on{background:var(--bl);border-color:var(--bl)}
+table{width:100%;border-collapse:collapse}th{color:var(--m);text-align:left;font-weight:500;padding:7px 8px;background:#0b1a3d}
+td{padding:7px 8px;border-bottom:1px solid #14244d;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tw{overflow:auto}
+.pl{border-radius:5px;padding:2px 9px;font-size:11px;border:1px solid;display:inline-block}
+.g{color:#4ade80;background:#0b3b2a;border-color:#157a4a}.r{color:#fff;background:#b91c1c;border-color:#ef4444}.r2{color:#f87171;background:#3d1217;border-color:#ef4444}.o{color:#fbbf24;background:#3d2a08;border-color:#f59e0b}.h{color:#f87171;border-color:#ef4444;background:#3a1015}
+.al{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #14244d}.al div{flex:1;min-width:0}.al small{color:var(--m);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;flex:none}
+.ss{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #14244d}.on-t{color:#4ade80}.off-t{color:#f87171}
+.fo{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #14244d}.fo div{flex:1;min-width:0}.fo small{color:var(--m);display:block;overflow:hidden;text-overflow:ellipsis}
+.btn{background:var(--bl);color:#fff;border:0;border-radius:6px;padding:6px 12px;cursor:pointer}.btn.s{background:#16306b}.btn.d{background:#7f1d1d}
+input,select{background:#0a1735;border:1px solid var(--b);color:var(--t);border-radius:6px;padding:7px 10px}
+.bar{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.form{max-width:420px;display:flex;flex-direction:column;gap:10px;margin:10px auto}
+.set label{display:flex;gap:8px;padding:6px 0;align-items:center}.set h4{margin:10px 0 4px;color:#7fb0ff}
+.ef{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}.ef span{color:var(--m);font-size:12px}.ef input{width:100%}
+.ef2{display:flex;gap:10px}.ef2 .ef:first-child{flex:2}.ef2 .ef:last-child{flex:1}
+.empty{color:var(--m);text-align:center;padding:24px}
+#toast{position:fixed;right:20px;bottom:20px;background:#12306f;border:1px solid var(--bl);padding:10px 16px;border-radius:8px;display:none;z-index:9;max-width:420px}
+#md{position:fixed;inset:0;background:rgba(2,6,20,.82);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+.mp{background:#0a1530;border:1px solid var(--b);border-radius:10px;width:min(980px,100%);max-height:90vh;display:flex;flex-direction:column;padding:14px}
+.mm{color:var(--m);line-height:1.6;margin-bottom:8px;word-break:break-all}.mm b{color:var(--t);font-size:15px}
+.mb{overflow:auto;flex:1;background:#050b1f;border:1px solid var(--b);border-radius:8px;padding:10px}
+.mb pre{white-space:pre-wrap;word-break:break-word;font:12px Consolas,monospace;color:#dbe6ff}.mb img{max-width:100%;display:block;margin:auto}
+.lk{color:#6fb0ff;cursor:pointer;text-decoration:underline}.wn{background:#3d2a08;color:#fbbf24;border-radius:6px;padding:6px 10px;margin-bottom:8px;line-height:1.5}
+.ph{width:52px;height:52px;border-radius:8px;object-fit:cover;cursor:zoom-in;border:1px solid var(--b);display:block;background:#050b1f}
+@media(max-width:1200px){.cards{grid-template-columns:repeat(4,1fr)}.rw1,.rw2{grid-template-columns:1fr}}
+</style></head><body>
+<aside>
+<div class="logo"><svg width="38" height="44" viewBox="0 0 38 44"><path d="M19 2 3 8v13c0 10 7 18 16 21 9-3 16-11 16-21V8z" fill="#0d3b8f" stroke="#4aa3ff" stroke-width="2"/><path d="m12 22 5 5 9-10" stroke="#fff" stroke-width="3" fill="none"/></svg><div><b>SENTINEL</b><small>File Access Monitoring System</small></div></div>
+<nav id="nav"></nav>
+<div class="side-foot">🛡<br>Your Files.<br>Our Watch.</div>
+</aside>
+<main>
+<header><input id="q" name="sentinel-search" autocomplete="off" placeholder="Search files, alerts, logs, or folders..."><div class="hr"><span id="st" class="pill-ok">● System Active</span><span id="clk"></span><span id="pc"></span><button class="btn s" data-a="appLogout">Log out</button></div></header>
+<div id="view"></div>
+</main>
+<div id="toast"></div><div id="md"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const base=p=>String(p||"").split(/[\\/]/).pop();
+const kb=n=>n==null?"-":n<1024?n+" B":n<1048576?(n/1024).toFixed(1)+" KB":(n/1048576).toFixed(1)+" MB";
+const ld=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+// Every request carries the Evidence unlock token (if unlocked). The BACKEND checks it:
+// vault files cannot be listed, opened, restored or removed without it.
+async function api(p,b){try{const h={};if(EV.tok)h["X-Sentinel-Token"]=EV.tok;if(b)h["Content-Type"]="application/json";
+const r=await fetch("/api"+p,b?{method:"POST",headers:h,body:JSON.stringify(b)}:{cache:"no-store",headers:h});const j=await r.json();if(j&&j.loginRequired){location.href="/";return j}
+if(j&&j.locked&&EV.ok){EV={ok:false,step:0,pw:"",tok:"",part:EV.part};$("#md").style.display="none";if(tab==="evidence")show(true);toast(j.message)}
+return j}catch(e){return{ok:false,message:"Backend unreachable"}}}
+function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.x);toast.x=setTimeout(()=>t.style.display="none",4500)}
+let S={settings:{}},A=[],E=[],F={items:[],snapshots:[],quarantine:[]},ok=false,tab="dashboard",af="All",EV={ok:false,step:0,pw:"",tok:""},q="",lv={act:"",st:"",live:true};
+// Login Registry data (from the login gate) + "seen" counters that make the sidebar badges show only NEW items.
+let LR=[],lrOk=false,RF="all",lastRegSig="",SEEN=null;
+try{SEEN=JSON.parse(localStorage.getItem("sentinel_seen")||"null")}catch(e){SEEN=null}
+const saveSeen=()=>{try{localStorage.setItem("sentinel_seen",JSON.stringify(SEEN))}catch(e){}};
+// OTP lifetime shown in the countdown. Must match OTP_EXPIRY_SECONDS in file_monitor.py (currently 300 = 5 minutes).
+const OTP_SECONDS=300;
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+const otpLeft=()=>Math.max(0,Math.round(((EV.exp||0)-Date.now())/1000));
+const NAV=[["dashboard","Dashboard","🏠"],["files","Files","📁"],["alerts","Alerts","🔔"],["activity","Activity Log","📋"],["snapshots","Snapshots","📷"],["quarantine","Quarantine","☣"],["evidence","Evidence","🔒"],["email","Email Alerts","✉"],["registry","Login Registry","👤"],["settings","Settings","⚙"]];
+const sev=r=>{const th=(r.threat||"").toUpperCase();if(th.includes("MALWARE")||th.includes("IMPORTANT"))return"CRITICAL";if(th.includes("SUSPICIOUS"))return"HIGH";if(r.original_ext&&r.current_ext&&r.original_ext!==r.current_ext)return"HIGH";if((r.status||"").toUpperCase()==="SUSPICIOUS"||th.includes("HIDDEN"))return"MEDIUM";return""};
+const sevPill=s=>s==="CRITICAL"?'<span class="pl r">CRITICAL</span>':s==="HIGH"?'<span class="pl h">HIGH</span>':'<span class="pl o">MEDIUM</span>';
+const stPill=r=>{const s=sev(r);return s==="CRITICAL"?'<span class="pl r">Critical</span>':s==="HIGH"?'<span class="pl r2">Suspicious</span>':s==="MEDIUM"?(/HIDDEN/i.test(r.threat||"")?'<span class="pl o">Warning</span>':'<span class="pl r2">Suspicious</span>'):'<span class="pl g">Normal</span>'};
+const has=(...a)=>!q||a.join(" ").toLowerCase().includes(q);
+const tbl=(h,rows,e)=>rows.length?`<div class="tw"><table><tr>${h.map(x=>"<th>"+x+"</th>").join("")}</tr>${rows.join("")}</table></div>`:`<div class="empty">${e||"No data yet"}</div>`;
+const head=(t,s,r)=>`<div class="top"><div><h1>${t}</h1><div class="sub">${s}</div></div>${r||""}</div>`;
+const arow=r=>`<tr><td>${esc((r.timestamp||"").slice(11))}</td><td title="${esc(r.file)}">${esc(base(r.file))}</td><td>${esc(r.action)}</td><td>${esc(r.user)}</td><td>${stPill(r)}</td><td>${esc(r.threat&&r.threat!=="NONE"?r.threat:"-")}</td><td>${esc(r.ip)}</td></tr>`;
+
+function chart(){const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
+const n=[],s=[],c=[];days.forEach(d=>{const rs=A.filter(r=>(r.timestamp||"").startsWith(ld(d)));const cc=rs.filter(r=>sev(r)==="CRITICAL").length,ss=rs.filter(r=>sev(r)&&sev(r)!=="CRITICAL").length;c.push(cc);s.push(ss);n.push(rs.length-cc-ss)});
+const mx=Math.max(5,...n,...s,...c),W=640,H=190,px=i=>40+i*(W-60)/6,py=v=>H-28-v*(H-50)/mx;
+const ln=(a,col)=>`<polyline fill="none" stroke="${col}" stroke-width="2" points="${a.map((v,i)=>px(i)+","+py(v)).join(" ")}"/>`+a.map((v,i)=>`<circle cx="${px(i)}" cy="${py(v)}" r="3" fill="${col}"/>`).join("");
+let g="";for(let i=0;i<=4;i++){const v=Math.round(mx*i/4);g+=`<line x1="40" x2="${W-20}" y1="${py(v)}" y2="${py(v)}" stroke="#1b3166" stroke-dasharray="3"/><text x="32" y="${py(v)+4}" fill="#8a9bc4" font-size="10" text-anchor="end">${v}</text>`}
+const lb=days.map((d,i)=>`<text x="${px(i)}" y="${H-8}" fill="#8a9bc4" font-size="10" text-anchor="middle">${d.toLocaleDateString("en-GB",{day:"numeric",month:"short"})}</text>`).join("");
+return`<svg viewBox="0 0 ${W} ${H}" width="100%">${g}${lb}${ln(n,"#2f7bff")}${ln(s,"#f59e0b")}${ln(c,"#ef4444")}</svg>`}
+
+function alertList(n){const rows=[...A].reverse().filter(r=>sev(r)&&(af==="All"||sev(r)===af.toUpperCase())&&has(r.raw));
+return rows.slice(0,n).map(r=>`<div class="al"><span class="dot" style="background:${sev(r)==="CRITICAL"?"#b91c1c":sev(r)==="HIGH"?"#ef4444":"#f59e0b"}">!</span><div><b>${esc(base(r.file))}</b><small>${esc(r.threat&&r.threat!=="NONE"?r.threat:r.action)}</small></div>${sevPill(sev(r))}<small>${esc((r.timestamp||"").slice(11,16))}</small></div>`).join("")||'<div class="empty">No alerts</div>'}
+const pills=()=>`<div class="pills">${["All","High","Medium","Critical"].map(x=>`<button data-a="af" data-v="${x}" class="${af===x?"on":""}">${x}</button>`).join("")}</div>`;
+
+function vDash(){const today=ld(new Date()),td=A.filter(r=>(r.timestamp||"").startsWith(today)),crit=A.filter(r=>sev(r)==="CRITICAL"),sus=A.filter(r=>sev(r)),emails=E.filter(r=>r.status==="SENT");
+const card=(c,i,l,v,t)=>`<div class="card" style="--c:${c}"><div class="ic">${i}</div><div><small>${l}</small><b>${v}</b><span>↑ +${t} today</span></div></div>`;
+const sd=S.settings||{},on=(v,l)=>`<div class="ss"><span>${l}</span><span class="${v?"on-t":"off-t"}">● ${v?"Active":"Disabled"}</span></div>`;
+return head("Dashboard","Monitor • Detect • Protect","<q>“Small file changes can make big security risks.”</q>")+
+`<div class="cards">${card("#2f7bff","📁","Total Files Monitored",S.files_monitored||0,0)}${card("#10b981","📈","Total Activities",A.length,td.length)}${card("#ef4444","⚠","Suspicious Activities",sus.length,td.filter(r=>sev(r)).length)}${card("#f97316","❗","Critical Alerts",crit.length,td.filter(r=>sev(r)==="CRITICAL").length)}${card("#a855f7","📷","Snapshots Captured",S.snapshots||0,F.snapshots.filter(x=>(x.modified||"").startsWith(today)).length)}${card("#eab308","☣","Quarantined Files",S.quarantined||0,F.quarantine.filter(x=>(x.modified||"").startsWith(today)).length)}${card("#06b6d4","✉","Email Alerts Sent",emails.length,emails.filter(r=>(r.timestamp||"").startsWith(today)).length)}</div>
+<div class="row rw1"><div class="pn"><h3>Activity Trend (Last 7 Days)<small><span style="color:#2f7bff">● Normal</span> <span style="color:#f59e0b">● Suspicious</span> <span style="color:#ef4444">● Critical</span></small></h3>${chart()}</div>
+<div class="pn"><h3>Recent Alerts<a data-a="go" data-v="alerts">View All →</a></h3>${pills()}${alertList(4)}</div>
+<div class="pn"><h3>System Status<small style="color:#4ade80">● ${ok?"Real-time monitoring":"Offline"}</small></h3>${on(ok,"File Monitoring")}${on(ok,"Hidden File Detection")}${on(ok,"Tamper Detection")}${on(ok,"Snapshot Capture")}${on(sd.quarantine_enabled,"Quarantine System")}${on(sd.email_enabled,"Email Notifications")}</div></div>
+<div class="row rw2"><div class="pn"><h3>Recent File Activity<a data-a="go" data-v="activity">View All →</a></h3>${tbl(["Time","File","Action","User","Status","Threat","IP"],[...A].reverse().filter(r=>has(r.raw)).slice(0,6).map(arow))}</div>
+<div class="pn"><h3>Monitored Folders<a data-a="go" data-v="settings">Manage →</a></h3>${(S.watched_folders||[]).map(f=>`<div class="fo">📂<div><b>${esc(base(f)||f)}</b><small>${esc(f)}</small></div><span class="pl g">● Monitoring</span></div>`).join("")||'<div class="empty">No folders</div>'}</div></div>`}
+
+function vFiles(){const rows=F.items.filter(f=>has(f.path,f.hash,f.last_event)).map(f=>{const ch=f.original_extension!==f.last_extension,bad=ch||!f.exists;return`<tr><td><a class="lk" data-a="view" data-k="file" data-i="${esc(f.path)}">${esc(f.name)}</a></td><td title="${esc(f.path)}">${esc(f.path)}</td><td>${esc(f.original_extension)} → ${esc(f.last_extension)}</td><td>${esc(f.last_event)}</td><td>${kb(f.size)}</td><td>${esc(f.last_seen)}</td><td title="${esc(f.hash)}">${esc((f.hash||"").slice(0,12))}…</td><td>${f.hidden?'<span class="pl o">Hidden</span> ':""}${bad?'<span class="pl r2">Suspicious</span>':'<span class="pl g">Normal</span>'}</td><td><button class="btn s" data-a="impFile" data-p="${esc(f.path)}" title="Encrypt this file and move it into the hidden vault">🔐 Make Important</button></td></tr>`});
+return head("Files","All monitored files with size, hash, original vs current format")+`<div class="pn">${tbl(["Name","Path","Original → Current","Last Event","Size","Last Seen","SHA-256","Status","Protect"],rows,"No monitored files")}</div>`}
+
+function vAlerts(){const rows=[...A].reverse().filter(r=>sev(r)&&(af==="All"||sev(r)===af.toUpperCase())&&has(r.raw)).map(r=>`<tr><td>${esc(r.timestamp)}</td><td>${sevPill(sev(r))}</td><td title="${esc(r.file)}">${esc(base(r.file))}</td><td>${esc(r.action)}</td><td>${esc(r.threat)}</td><td>${esc(r.original_ext)} → ${esc(r.current_ext)}</td><td>${esc(r.quarantined_to&&r.quarantined_to!=="N/A"?"Yes":"No")}</td><td title="${esc(r.line_changes)}">${esc(r.line_changes)}</td></tr>`);
+return head("Alerts","Security alerts filtered by severity")+`<div class="pn">${pills()}${tbl(["Time","Severity","File","Action","Threat","Format","Quarantined","Changes"],rows,"No alerts")}</div>`}
+
+function actRows(){return A.filter(r=>(!lv.act||r.action===lv.act)&&(!lv.st||(lv.st==="Normal"?!sev(r):!!sev(r)))&&has(r.raw))}
+function actTable(){return tbl(["Time","File","Action","User","IP","Status","Threat","Content","Size","Line Changes"],[...actRows()].reverse().map(r=>`<tr><td>${esc(r.timestamp)}</td><td title="${esc(r.file)}">${esc(base(r.file))}</td><td>${esc(r.action)}</td><td>${esc(r.user)}</td><td>${esc(r.ip)}</td><td>${stPill(r)}</td><td>${esc(r.threat)}</td><td>${esc(r.content_changed)}</td><td>${esc(r.size_before)}→${esc(r.size_after)}</td><td title="${esc(r.line_changes)}">${esc(r.line_changes)}</td></tr>`),"No activity")}
+function vAct(){const ac=[...new Set(A.map(r=>r.action))];return head("Activity Log","All file activities with automatic refresh, search and export")+`<div class="pn"><div class="bar"><select id="fa"><option value="">All actions</option>${ac.map(a=>`<option ${lv.act===a?"selected":""}>${esc(a)}</option>`).join("")}</select><select id="fs"><option value="">All status</option><option ${lv.st==="Normal"?"selected":""}>Normal</option><option ${lv.st==="Alert"?"selected":""}>Alert</option></select><label><input type="checkbox" id="live" ${lv.live?"checked":""}> Auto refresh</label><span style="margin-left:auto"></span>Export: <button class="btn s" data-a="ex" data-v="csv">CSV</button><button class="btn s" data-a="ex" data-v="json">JSON</button><button class="btn s" data-a="ex" data-v="txt">TXT</button></div><div id="at">${actTable()}</div></div>`}
+function exportLog(f){const rows=actRows(),K=["timestamp","action","file","user","ip","status","threat","original_ext","current_ext","content_changed","size_before","size_after","line_changes"];let d,m;
+if(f==="json"){d=JSON.stringify(rows.map(r=>Object.fromEntries(K.map(k=>[k,r[k]??""]))),null,2);m="application/json"}
+else if(f==="txt"){d=rows.map(r=>r.raw).join("\n");m="text/plain"}
+else{d=[K.join(","),...rows.map(r=>K.map(k=>'"'+String(r[k]??"").replace(/"/g,'""')+'"').join(","))].join("\n");m="text/csv"}
+const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([d],{type:m}));a.download="sentinel_activity."+f;a.click();toast("Exported "+rows.length+" rows as "+f.toUpperCase())}
+
+function vSnap(){const rows=F.snapshots.filter(s=>has(s.display_name,s.original_path)).map(s=>`<tr><td><a class="lk" data-a="view" data-k="snapshot" data-i="${esc(s.name)}">${esc(s.display_name)}</a></td><td title="${esc(s.original_path)}">${esc(s.original_path||"-")}</td><td>${esc(s.label)}</td><td>${kb(s.size)}</td><td><button class="btn s" data-a="view" data-k="snapshot" data-i="${esc(s.name)}">View</button> <button class="btn" data-a="rs" data-t="snapshot" data-n="${esc(s.name)}">Restore</button></td></tr>`);
+return head("Snapshots","Byte-exact copies of files captured before every change or deletion")+`<div class="pn">${tbl(["File","Original Path","Reason / Time","Size","Actions"],rows,"No snapshots yet")}</div>`}
+function vQuar(){const rows=F.quarantine.filter(s=>has(s.display_name,s.original_path)).map(s=>`<tr><td><a class="lk" data-a="view" data-k="quarantine" data-i="${esc(s.name)}">${esc(s.display_name)}</a></td><td title="${esc(s.original_path)}">${esc(s.original_path||"-")}</td><td>${esc(s.modified)}</td><td>${kb(s.size)}</td><td><button class="btn s" data-a="view" data-k="quarantine" data-i="${esc(s.name)}">View</button> <button class="btn" data-a="rs" data-t="quarantine" data-n="${esc(s.name)}">Restore</button></td></tr>`);
+return head("Quarantine","Isolated dangerous files kept in a secure folder")+`<div class="pn">${tbl(["File","Original Path","Detected","Size","Actions"],rows,"Quarantine is empty")}</div>`}
+
+function vEmail(){const rows=[...E].reverse().filter(r=>has(r.raw)).map(r=>`<tr><td>${esc(r.timestamp)}</td><td><span class="pl ${r.status==="SENT"?"g":"r2"}">${esc(r.status||"?")}</span></td><td>${esc(r.SUBJECT)}</td><td title="${esc(r.file)}">${esc(r.file)}</td></tr>`);
+return head("Email Alerts","Email notifications sent for suspicious activity")+`<div class="pn"><div class="bar">Email alerts: <b class="${(S.settings||{}).email_enabled?"on-t":"off-t"}">${(S.settings||{}).email_enabled?"Enabled":"Disabled"}</b><span style="margin-left:auto"></span><button class="btn s" data-a="go" data-v="settings">⚙ Change sender / receiver emails</button></div>${tbl(["Time","Result","Subject","File"],rows,"No email alerts yet")}</div>`}
+
+// ---------- Login Registry (who logged in, when, with the photo captured by the camera) ----------
+const RL={success:["Login success","g"],enrolled:["Face registered","g"],password_failed:["Wrong password","r2"],face_failed:["Face failed","r2"],reset:["Password reset","o"]};
+const rOk=e=>e==="success"||e==="enrolled";
+const rBad=e=>e==="password_failed"||e==="face_failed";
+const regBad=()=>LR.filter(x=>rBad(x.event)).length;
+const regSig=()=>LR.length+"|"+(LR[0]?LR[0].time:"");
+const regRows=()=>LR.filter(x=>(RF==="all"||(RF==="ok"?rOk(x.event):rBad(x.event)))&&has(x.user,x.ip,x.time,(RL[x.event]||[x.event])[0]));
+function vReg(){lastRegSig=regSig();
+const rows=regRows().map(x=>{const l=RL[x.event]||[String(x.event),"o"];
+return`<tr><td>${x.photo?`<img class="ph" loading="lazy" alt="" src="/api/login/photo?id=${encodeURIComponent(x.photo)}" data-a="photo" data-i="${esc(x.photo)}">`:"-"}</td><td>${esc(x.time)}</td><td>${esc(x.user||"-")}</td><td><span class="pl ${l[1]}">${l[0]}</span></td><td>${esc(x.ip||"-")}</td></tr>`});
+return head("Login Registry","Every login attempt with time, who logged in and the photo captured by the camera",`<button class="btn s" data-a="rex">Export CSV</button>`)+
+`<div class="pn"><div class="bar"><div class="pills" style="max-width:360px;flex:1;margin:0">${[["all","All"],["ok","Success"],["bad","Failed"]].map(([k,l])=>`<button data-a="rf" data-v="${k}" class="${RF===k?"on":""}">${l}</button>`).join("")}</div><span>Total: <b>${LR.length}</b></span><span class="on-t">Success: <b>${LR.filter(x=>rOk(x.event)).length}</b></span><span class="off-t">Failed: <b>${regBad()}</b></span></div>${tbl(["Photo","Time","User","Result","IP"],rows,lrOk?"No login entries yet":"Login registry is not available")}</div>`}
+
+function vEv(){let b;
+if(!S.auth_configured)b=`<div class="form"><h3>Set up Evidence access</h3><input id="se" name="sentinel-owner" type="email" autocomplete="off" placeholder="Owner email"><input id="sp" name="sentinel-newpw" type="password" autocomplete="new-password" placeholder="Password (min 8)"><input id="sc" name="sentinel-newpw2" type="password" autocomplete="new-password" placeholder="Confirm password"><button class="btn" data-a="evSetup">Save</button></div>`;
+else if(!EV.ok&&EV.step===0)b=`<div class="form"><div style="text-align:center;font-size:30px">🔒</div><h3 style="text-align:center">Authentication Required</h3><div class="sub" style="margin:0;text-align:center">Enter your password to receive a one-time verification code.</div><input id="ep" name="sentinel-evpw2" type="password" autocomplete="new-password" placeholder="Evidence password"><button class="btn" data-a="evPw">Send OTP to owner email</button></div>`;
+else if(!EV.ok)b=`<div class="form"><h3>Enter the 6-digit OTP</h3><div class="sub" style="margin:0;text-align:center">Code expires in <b id="otpc">${fmt(otpLeft())}</b></div><input id="eo" name="sentinel-otp" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="OTP"><button class="btn" data-a="evOtp">Unlock Evidence</button><button class="btn s" data-a="evBack">Back</button></div>`;
+else b=`<div id="evb">Loading…</div>`;
+return head("Evidence","Protected evidence — original and modified file details with hash-chain verification",EV.ok?`<button class="btn d" data-a="evLock">🔒 Lock Evidence</button>`:"")+`<div class="pn">${b}</div>`}
+async function loadEv(){const el=$("#evb");if(!el)return;
+const sub=`<div class="pills" style="max-width:420px"><button data-a="evPart" data-v="logs" class="${EV.part!=="imp"?"on":""}">Active Logs</button><button data-a="evPart" data-v="imp" class="${EV.part==="imp"?"on":""}">Important Files</button></div>`;
+if(EV.part==="imp")return loadImp(el,sub);const d=await api("/evidence");if(d.locked)return;const rows=(d.records||[]).filter(r=>r.kind==="activity").reverse().map(r=>`<tr><td>${esc(r.timestamp)}</td><td>${esc(r.action)}</td><td title="${esc(r.file)}">${esc(base(r.file))}</td><td>${esc(r.original_ext)} → ${esc(r.current_ext)}</td><td>${esc(r.size_before)} → ${esc(r.size_after)}</td><td>${esc(r.content_changed)}</td><td title="${esc(r.line_changes)}">${esc(r.line_changes)}</td></tr>`);
+el.innerHTML=sub+`<div class="bar"><span class="pl ${d.verified?"g":"r2"}">${d.verified?"Chain verified":"Chain NOT verified"}</span><span>${esc(d.reason)}</span><span>Entries: ${d.entries}</span><span title="${esc(d.latest_hash)}">Latest: ${esc((d.latest_hash||"").slice(0,16))}…</span><button class="btn" data-a="evVerify">Verify Hash Chain</button></div>`+tbl(["Time","Action","File","Original → Current","Size Before → After","Content Changed","Line Changes"],rows,"No evidence records")}
+
+async function loadImp(el,sub){const d=await api("/important");if(d.locked)return;
+const rows=(d.items||[]).filter(i=>has(i.name,i.original_path)).map(i=>`<tr><td><a class="lk" data-a="view" data-k="vault" data-i="${esc(i.id)}">${esc(i.name)}</a></td><td title="${esc(i.original_path)}">${esc(i.original_path)}</td><td>${kb(i.size)}</td><td>${esc(i.added)}</td><td title="${esc(i.sha256)}">${esc((i.sha256||"").slice(0,12))}…</td><td><span class="pl ${i.status==="INTACT"?"g":"r2"}">${i.status==="INTACT"?"🔐 Encrypted":esc(i.status)}</span></td><td><button class="btn s" data-a="view" data-k="vault" data-i="${esc(i.id)}">View</button> <button class="btn" data-a="impRestore" data-i="${esc(i.id)}">Restore</button> <button class="btn d" data-a="impDel" data-i="${esc(i.id)}">Remove</button></td></tr>`);
+const files=(F.items||[]).filter(f=>f.exists);
+el.innerHTML=sub+`<div class="wn">🔐 Important files are <b>encrypted</b> and moved into a <b>hidden vault</b>. They no longer appear on the Desktop, in Downloads or in any folder, and this list is visible only while Evidence is unlocked (password + OTP; it locks itself after 10 minutes of no use).<br><b>View</b> = open inside the dashboard. <b>Restore</b> = decrypt and put the file back in its original place as a normal file. <b>Remove</b> = permanently delete the protected copy.</div>`+(d.ok===false?`<div class="wn">${esc(d.message)}</div>`:"")+`<div class="bar"><select id="ips" style="max-width:240px"><option value="">Choose a monitored file…</option>${files.map(f=>`<option value="${esc(f.path)}">${esc(f.name)}</option>`).join("")}</select><input id="ipp" placeholder="or paste a file path" style="flex:1;min-width:200px"><button class="btn s" data-a="impBrowse">Browse</button><button class="btn" data-a="impAdd">🔐 Protect file</button></div>`+tbl(["File","Original Location","Size","Protected On","SHA-256","Status","Actions"],rows,"No important files yet")}
+function vSet(){const s=S.settings||{},cb=(k,l)=>`<label><input type="checkbox" data-k="${k}" ${s[k]?"checked":""}> ${l}</label>`;
+return head("Settings","Monitoring folders, notification preferences and system configuration")+`<div class="row rw2"><div class="pn set"><h4>Monitoring</h4>${cb("quarantine_enabled","Auto-quarantine malware")}${cb("quarantine_on_extension_mismatch","Quarantine on extension change")}${cb("evidence_chain_enabled","Evidence hash chain")}${cb("watch_script_file","Tamper-watch monitor script")}<h4>Notifications</h4>${cb("windows_popup_enabled","Desktop notification")}${cb("email_enabled","Email alert")}<br><button class="btn" data-a="saveSet">Save Settings</button></div>
+<div class="pn"><h3>Monitored Folders</h3><div class="bar"><input id="nf" placeholder="Folder path" style="flex:1"><button class="btn s" data-a="browse">Browse</button><label><input type="checkbox" id="nc"> create</label><button class="btn" data-a="addF">Add</button></div>${(S.watched_folders||[]).map(f=>`<div class="fo">📂<div><b>${esc(base(f)||f)}</b><small>${esc(f)}</small></div><button class="btn d" data-a="rmF" data-p="${esc(f)}">Remove</button></div>`).join("")}</div></div>
+<div class="pn set" style="max-width:700px"><h3>✉ Email Account Settings</h3>
+<div class="ef"><span>Sender Gmail (the account that sends the alerts)</span><input id="es-sender" name="sentinel-sender" type="email" autocomplete="off" placeholder="sender@gmail.com"></div>
+<div class="ef"><span>Sender App Password <b id="es-pwstate"></b> — leave blank to keep the saved one</span><input id="es-apppw" name="sentinel-apppw" type="password" autocomplete="new-password" placeholder="16-character Google app password"></div>
+<div class="ef"><span>Receiver emails (who gets the alerts — separate several with commas)</span><input id="es-receivers" name="sentinel-receivers" type="text" autocomplete="off" placeholder="me@gmail.com, friend@gmail.com"></div>
+<div class="ef2"><div class="ef"><span>SMTP server</span><input id="es-server" name="sentinel-smtp" type="text" autocomplete="off" value="smtp.gmail.com"></div><div class="ef"><span>Port</span><input id="es-port" name="sentinel-port" type="number" autocomplete="off" value="465"></div></div>
+<div class="ef" id="es-authrow" style="display:none"><span>Evidence password (needed to change email settings)</span><input id="es-evpw" name="sentinel-evpw" type="password" autocomplete="new-password"></div>
+<div class="bar"><button class="btn" data-a="emSave">Save Email Settings</button><button class="btn s" data-a="emTest">Send Test Email</button></div>
+<div class="sub" style="margin:0">Tip: click Save first, then Send Test Email. The test goes to the saved receiver emails.</div></div>`}
+async function loadEmailSet(){const s=await api("/email/settings");if(!$("#es-sender")||s.sender_email===undefined)return;
+$("#es-sender").value=s.sender_email||"";$("#es-receivers").value=(s.receiver_emails||[]).join(", ");$("#es-server").value=s.smtp_server||"smtp.gmail.com";$("#es-port").value=s.smtp_port||465;
+$("#es-pwstate").textContent=s.password_set?"(saved ✔)":"(not saved yet)";$("#es-authrow").style.display=s.auth_required?"flex":"none";
+if(!s.keyring_available)toast("Install keyring so the password can be saved securely: pip install keyring")}
+
+const V={dashboard:vDash,files:vFiles,alerts:vAlerts,activity:vAct,snapshots:vSnap,quarantine:vQuar,evidence:vEv,email:vEmail,registry:vReg,settings:vSet};
+
+// Sidebar badges show only NEW items: how many arrived since you last opened that tab.
+// The "seen" numbers are remembered in this browser, so they survive a refresh or restart.
+const totals=()=>{const T={alerts:A.filter(r=>sev(r)).length,quarantine:S.quarantined||0,email:E.length};if(lrOk)T.registry=regBad();return T};
+function nav(){const T=totals();
+if(ok){let ch=false;if(!SEEN){SEEN={};ch=true}
+for(const k in T){if(SEEN[k]==null||tab===k||T[k]<SEEN[k]){if(SEEN[k]!==T[k]){SEEN[k]=T[k];ch=true}}}
+if(ch)saveSeen()}
+const bd={};for(const k in T)bd[k]=SEEN?Math.max(0,T[k]-(SEEN[k]||0)):0;
+$("#nav").innerHTML=NAV.map(([k,l,i])=>`<a data-a="go" data-v="${k}" class="${tab===k?"on":""}"><i>${i}</i>${l}${bd[k]?`<em>${bd[k]}</em>`:""}</a>`).join("")}
+function show(force){nav();if(!force&&(tab==="evidence"||tab==="settings"))return;
+if(!force&&tab==="registry"&&regSig()===lastRegSig)return;
+if(!force&&tab==="activity"&&$("#at")){if(lv.live)$("#at").innerHTML=actTable();return}
+$("#view").innerHTML=V[tab]();if(tab==="evidence"&&EV.ok)loadEv();if(tab==="settings")loadEmailSet()}
+async function load(){const[s,a,f,lr]=await Promise.all([api("/status"),api("/activity"),api("/files"),api("/login/registry")]);
+if(s&&s.monitor){S=s;const it=a.items||[];A=it.filter(r=>r.kind==="activity");E=it.filter(r=>r.kind==="email");F={items:f.items||[],snapshots:f.snapshots||[],quarantine:f.quarantine||[]};ok=true}else ok=false;
+if(lr&&lr.ok){LR=lr.entries||[];lrOk=true}
+const st=$("#st");st.textContent=ok?"● System Active":"● Backend Offline";st.className="pill-ok"+(ok?"":" off");$("#pc").textContent=ok?S.computer+" · "+S.username:"";
+const ae=document.activeElement;if(ae&&/INPUT|SELECT/.test(ae.tagName)&&$("#view").contains(ae))nav();else show()}
+
+async function viewItem(kind,id){const m=$("#md");m.style.display="flex";m.innerHTML='<div class="mp"><div class="empty">Loading…</div></div>';
+const r=await api("/view?kind="+kind+"&id="+encodeURIComponent(id));let h="";
+if(r.locked){m.style.display="none";return}
+if(r.ok){const note=kind==="quarantine"?'<div class="wn">Quarantined file: shown as plain text only. It is never executed.</div>':kind==="vault"?'<div class="wn">🔐 Decrypted in memory only. No readable copy is written to disk. Use Restore to put the file back in its original place.</div>':"";
+const imgUrl=r.mode==="image"?(kind==="vault"?r.url+"&token="+encodeURIComponent(EV.tok||""):r.url):"";
+const body=r.mode==="image"?`<img src="${esc(imgUrl)}" alt="">`:(r.mode==="binary"?'<div class="wn">Binary file: showing the first 1 KB as hex.</div>':"")+`<pre>${esc(r.content)}</pre>`;
+h=`<div class="mm">📄 <b>${esc(r.name)}</b><br>${kind==="vault"?"Original location: ":""}${esc(r.path)}<br>Size ${kb(r.size)} · ${kind==="vault"?"Protected on":"Modified"} ${esc(r.modified)}<br>SHA-256 ${esc(r.sha256||"-")}</div>${note}${r.truncated?'<div class="wn">File is large: showing the first 200 KB only.</div>':""}<div class="mb">${body}</div>`}
+else h=`<div class="empty">${esc(r.message)}</div>`;
+const rb=r.ok&&(kind==="snapshot"||kind==="quarantine")?`<button class="btn" data-a="rs" data-t="${kind}" data-n="${esc(id)}">Restore</button> `:(r.ok&&kind==="vault"?`<button class="btn" data-a="impRestore" data-i="${esc(id)}">Restore to original place</button> `:"");
+m.innerHTML=`<div class="mp">${h}<div class="bar" style="margin:10px 0 0">${rb}<button class="btn s" data-a="vclose">Close</button></div></div>`}
+const act={
+appLogout:async()=>{try{await api("/auth/lock",{})}catch(e){}try{await fetch("/api/login/logout",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"})}catch(e){}location.href="/"},
+go:d=>{tab=d.v;show(true)},view:d=>viewItem(d.k,d.i),
+rf:d=>{RF=d.v;show(true)},
+photo:d=>{const m=$("#md");m.style.display="flex";m.innerHTML=`<div class="mp"><div class="mb"><img src="/api/login/photo?id=${encodeURIComponent(d.i)}" alt=""></div><div class="bar" style="margin:10px 0 0"><button class="btn s" data-a="vclose">Close</button></div></div>`},
+rex:()=>{const rows=regRows(),c=v=>'"'+String(v??"").replace(/"/g,'""')+'"';const d=["time,user,result,ip,photo_id",...rows.map(x=>[x.time,x.user,(RL[x.event]||[x.event])[0],x.ip,x.photo].map(c).join(","))].join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([d],{type:"text/csv"}));a.download="sentinel_login_registry.csv";a.click();toast("Exported "+rows.length+" rows")},
+evPart:d=>{EV.part=d.v;loadEv()},
+impBrowse:async()=>{const r=await api("/browse-file",{});if(r.path)$("#ipp").value=r.path;else toast(r.message||"No file selected")},
+impAdd:async()=>{const p=$("#ipp").value.trim()||$("#ips").value;if(!p){toast("Choose a file or paste its path first");return}
+if(!confirm("This file will be ENCRYPTED and MOVED into Sentinel's hidden vault. It will disappear from its current folder.\n\nTo get it back: Evidence → Important Files → Restore.\n\nContinue?"))return;
+const r=await api("/important/add",{path:p,password:EV.pw});toast(r.message);if(r.ok){await load();loadEv()}},
+impRestore:async d=>{if(!confirm("Restore this file?\n\nIt will be decrypted and moved back to its original location as a normal file, and it will no longer be protected."))return;
+const r=await api("/important/restore",{id:d.i});toast(r.message);$("#md").style.display="none";await load();if(tab==="evidence"&&EV.ok)loadEv()},
+impDel:async d=>{if(!confirm("Remove protection?\n\nThe encrypted copy will be DELETED PERMANENTLY and the file cannot be recovered afterwards.\n\nIf you only want the file back in its folder, click Restore instead.\n\nDelete permanently?"))return;
+const r=await api("/important/remove",{id:d.i,password:EV.pw});toast(r.message);$("#md").style.display="none";loadEv()},
+impFile:async d=>{if(!confirm("This file will be ENCRYPTED and MOVED into Sentinel's hidden vault. It will disappear from its current folder.\n\nTo get it back: Evidence → Important Files → Restore.\n\nContinue?"))return;
+const pw=EV.ok?EV.pw:prompt("Enter the Evidence password to protect this file:");if(!pw)return;
+const r=await api("/important/add",{path:d.p,password:pw});toast(r.message);await load();show(true)},
+vclose:()=>{$("#md").style.display="none"},af:d=>{af=d.v;show(true)},ex:d=>exportLog(d.v),
+open:async d=>toast((await api("/open",{path:d.p})).message),
+rs:async d=>{if(!confirm("Restore this item?"))return;const r=await api("/restore",{type:d.t,name:d.n});toast(r.message);$("#md").style.display="none";load()},
+evSetup:async()=>{const r=await api("/auth/setup",{owner_email:$("#se").value,password:$("#sp").value,confirm:$("#sc").value});toast(r.message);load().then(()=>show(true))},
+evPw:async()=>{const pw=$("#ep").value,r=await api("/auth/request-otp",{password:pw});toast(r.message);if(r.ok){EV.pw=pw;EV.step=1;EV.exp=Date.now()+OTP_SECONDS*1000;show(true)}},
+evOtp:async()=>{const r=await api("/auth/verify-otp",{otp:$("#eo").value});toast(r.message);if(r.authenticated){EV.ok=true;EV.tok=r.token;show(true)}},
+evBack:()=>{EV.step=0;show(true)},
+evLock:async()=>{await api("/auth/lock",{});EV={ok:false,step:0,pw:"",tok:""};$("#md").style.display="none";show(true);toast("Evidence locked")},
+evVerify:async()=>{const r=await api("/evidence/verify",{password:EV.pw});toast(r.message);loadEv()},
+saveSet:async()=>{const b={};document.querySelectorAll("[data-k]").forEach(c=>b[c.dataset.k]=c.checked);const r=await api("/settings",b);toast(r.message);load()},
+emSave:async()=>{const r=await api("/email/settings",{sender_email:$("#es-sender").value.trim(),app_password:$("#es-apppw").value,receiver_emails:$("#es-receivers").value,smtp_server:$("#es-server").value.trim(),smtp_port:$("#es-port").value,password:$("#es-evpw").value});toast(r.message);if(r.ok){$("#es-apppw").value="";$("#es-evpw").value="";loadEmailSet()}},
+emTest:async()=>{toast("Sending test email…");const r=await api("/email/test",{});toast(r.message)},
+browse:async()=>{const r=await api("/browse",{});if(r.path)$("#nf").value=r.path;else toast(r.message||"No folder selected")},
+addF:async()=>{const r=await api("/folders/add",{folder:$("#nf").value,create:$("#nc").checked});toast(r.message);await load();show(true)},
+rmF:async d=>{const r=await api("/folders/remove",{folder:d.p});toast(r.message);await load();show(true)}};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&act[b.dataset.a])act[b.dataset.a](b.dataset)});
+document.addEventListener("change",e=>{if(e.target.id==="fa"){lv.act=e.target.value;$("#at").innerHTML=actTable()}else if(e.target.id==="fs"){lv.st=e.target.value;$("#at").innerHTML=actTable()}else if(e.target.id==="live")lv.live=e.target.checked});
+$("#q").addEventListener("input",e=>{q=e.target.value.toLowerCase();show(true)});
+setInterval(()=>$("#clk").textContent=new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"})+"  "+new Date().toLocaleTimeString("en-GB"),1000);
+$("#md").addEventListener("click",e=>{if(e.target.id==="md")e.target.style.display="none"});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#md").style.display="none"});
+// OTP countdown: ticks every second while the OTP box is on screen; when it hits 0:00 the box returns to the password step.
+setInterval(()=>{const e=$("#otpc");if(!e||EV.ok||EV.step!==1)return;const s=otpLeft();e.textContent=fmt(s);if(s===0){EV.step=0;toast("OTP expired. Request a new one.");show(true)}},1000);
+load();setInterval(load,3000);
+</script></body></html>
